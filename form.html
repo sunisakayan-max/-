@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แบบสอบถาม</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Sarabun', 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      background-color: #0d0d2b;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cpath d='M15 45a30 30 0 0 1 60 0z' fill='%23e53935' fill-opacity='0.55'/%3E%3Cpath d='M15 45a30 30 0 0 0 60 0z' fill='%23fafafa' fill-opacity='0.4'/%3E%3Ccircle cx='45' cy='45' r='30' fill='none' stroke='%23ffffff' stroke-width='2' stroke-opacity='0.25'/%3E%3Crect x='15' y='42' width='60' height='6' fill='%23111' fill-opacity='0.45'/%3E%3Ccircle cx='45' cy='45' r='9' fill='%23111' fill-opacity='0.45'/%3E%3Ccircle cx='45' cy='45' r='6' fill='%23fff' fill-opacity='0.4'/%3E%3C/svg%3E");
+      background-size: 90px 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ── Floating Pokéball CSS art ── */
+    .pb {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      animation: pbFloat linear infinite;
+    }
+    .pb::before {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      background: linear-gradient(to bottom, var(--top) 50%, var(--bot) 50%);
+      border: 3px solid rgba(255,255,255,0.25);
+    }
+    .pb::after {
+      content: '';
+      position: absolute;
+      left: 50%; top: calc(50% - 4px);
+      transform: translateX(-50%);
+      width: 100%; height: 8px;
+      background: rgba(255,255,255,0.25);
+      z-index: 1;
+    }
+    .pb-btn {
+      position: absolute;
+      width: 28%; height: 28%;
+      background: rgba(255,255,255,0.5);
+      border-radius: 50%;
+      border: 3px solid rgba(255,255,255,0.3);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+    }
+
+    /* Individual Pokéballs */
+    .pb1 { width:220px;height:220px; top:-60px;  left:-60px;  opacity:0.18; --top:#e53935;--bot:#fff; animation-duration:18s; animation-delay:-4s; }
+    .pb2 { width:160px;height:160px; top:-30px;  right:8%;    opacity:0.22; --top:#1565c0;--bot:#fff; animation-duration:14s; animation-delay:-9s; }
+    .pb3 { width:130px;height:130px; top:35%;    right:-30px; opacity:0.2;  --top:#f9a825;--bot:#fff; animation-duration:20s; animation-delay:-2s; }
+    .pb4 { width:180px;height:180px; bottom:-50px;left:10%;   opacity:0.2;  --top:#e53935;--bot:#fff; animation-duration:16s; animation-delay:-7s; }
+    .pb5 { width:100px;height:100px; bottom:15%; right:5%;    opacity:0.18; --top:#6a1b9a;--bot:#fff; animation-duration:22s; animation-delay:-12s; }
+    .pb6 { width: 80px;height: 80px; top:50%;    left:5%;     opacity:0.15; --top:#00695c;--bot:#fff; animation-duration:25s; animation-delay:-5s; }
+
+    @keyframes pbFloat {
+      0%   { transform: translateY(0px)   rotate(0deg); }
+      25%  { transform: translateY(-18px) rotate(90deg); }
+      50%  { transform: translateY(0px)   rotate(180deg); }
+      75%  { transform: translateY(18px)  rotate(270deg); }
+      100% { transform: translateY(0px)   rotate(360deg); }
+    }
+
+    .card {
+      background: rgba(255,255,255,0.97);
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(102,126,234,0.35), 0 8px 24px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 480px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      padding: 32px 36px 28px;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-header::after {
+      content: '';
+      position: absolute;
+      width: 200px; height: 200px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 50%;
+      right: -60px; top: -60px;
+    }
+
+    .header-icon {
+      width: 52px; height: 52px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px;
+      margin-bottom: 14px;
+    }
+
+    h1 { font-size: 24px; font-weight: 700; }
+    .subtitle { font-size: 14px; opacity: 0.85; margin-top: 4px; }
+
+    .admin-link {
+      position: absolute;
+      top: 20px; right: 24px;
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 20px;
+      text-decoration: none;
+      backdrop-filter: blur(4px);
+      transition: background 0.2s;
+      z-index: 1;
+    }
+    .admin-link:hover { background: rgba(255,255,255,0.3); }
+
+    .card-body { padding: 32px 36px 36px; }
+
+    .field { margin-bottom: 22px; }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #4a5568;
+      margin-bottom: 8px;
+    }
+
+    .label-icon {
+      width: 26px; height: 26px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+    }
+    .label-icon.purple { background: #ede9fe; }
+    .label-icon.blue   { background: #dbeafe; }
+    .label-icon.green  { background: #dcfce7; }
+
+    .required { color: #f56565; font-size: 16px; }
+
+    .input-wrap { position: relative; }
+
+    input {
+      width: 100%;
+      padding: 12px 16px 12px 44px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 15px;
+      font-family: inherit;
+      color: #2d3748;
+      background: #f8fafc;
+      transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+      outline: none;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 14px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 17px;
+      pointer-events: none;
+    }
+
+    input:focus { border-color: #667eea; background: #fff; box-shadow: 0 0 0 4px rgba(102,126,234,0.15); }
+    input.error { border-color: #f56565; background: #fff5f5; box-shadow: 0 0 0 4px rgba(245,101,101,0.12); }
+    input.valid { border-color: #48bb78; background: #f0fff4; }
+
+    .hint { font-size: 12px; color: #a0aec0; margin-top: 5px; }
+
+    .error-msg {
+      font-size: 12px; color: #e53e3e;
+      margin-top: 5px; display: none;
+      align-items: center; gap: 4px;
+    }
+    .error-msg.show { display: flex; }
+
+    .divider { height: 1px; background: linear-gradient(to right,transparent,#e2e8f0,transparent); margin: 4px 0 24px; }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(102,126,234,0.4);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    button[type="submit"]:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(102,126,234,0.5); }
+    button[type="submit"]:active { transform: translateY(0); }
+
+    .success-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 48px 36px;
+    }
+    .success-screen.show { display: flex; }
+
+    .success-circle {
+      width: 80px; height: 80px;
+      background: linear-gradient(135deg, #48bb78, #38a169);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 38px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(72,187,120,0.4);
+      animation: pop 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+    }
+
+    @keyframes pop {
+      0%   { transform: scale(0); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .success-title { font-size: 20px; font-weight: 700; color: #2d3748; margin-bottom: 8px; }
+    .success-sub { font-size: 14px; color: #718096; line-height: 1.6; }
+
+    .btn-row { display: flex; gap: 10px; margin-top: 28px; }
+
+    .btn-reset, .btn-admin {
+      padding: 10px 22px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .btn-reset { background: #edf2f7; color: #4a5568; }
+    .btn-admin { background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; }
+    .btn-reset:hover, .btn-admin:hover { opacity: 0.88; transform: translateY(-1px); }
+  </style>
+</head>
+<body>
+  <!-- Floating Pokéballs -->
+  <div class="pb pb1"><div class="pb-btn"></div></div>
+  <div class="pb pb2"><div class="pb-btn"></div></div>
+  <div class="pb pb3"><div class="pb-btn"></div></div>
+  <div class="pb pb4"><div class="pb-btn"></div></div>
+  <div class="pb pb5"><div class="pb-btn"></div></div>
+  <div class="pb pb6"><div class="pb-btn"></div></div>
+
+  <div class="card">
+    <div class="card-header">
+      <a class="admin-link" href="admin.html">⚙️ หลังบ้าน</a>
+      <div class="header-icon">📋</div>
+      <h1>แบบสอบถาม</h1>
+      <p class="subtitle">กรุณากรอกข้อมูลให้ครบถ้วนทุกช่อง</p>
+    </div>
+
+    <div class="card-body">
+      <form id="contactForm" novalidate>
+        <div class="field">
+          <label for="name">
+            <span class="label-icon purple">👤</span>ชื่อ-นามสกุล<span class="required">*</span>
+          </label>
+          <div class="input-wrap">
+            <span class="input-icon">✏️</span>
+            <input type="text" id="name" name="name" placeholder="เช่น สมชาย ใจดี" autocomplete="name">
+          </div>
+          <div class="error-msg" id="nameErr">⚠️ กรุณากรอกชื่อ-นามสกุล</div>
+        </div>
+
+        <div class="field">
+          <label for="email">
+            <span class="label-icon blue">📧</span>อีเมล<span class="required">*</span>
+          </label>
+          <div class="input-wrap">
+            <span class="input-icon">📩</span>
+            <input type="email" id="email" name="email" placeholder="example@email.com" autocomplete="email">
+          </div>
+          <div class="error-msg" id="emailErr">⚠️ กรุณากรอกอีเมลให้ถูกต้อง</div>
+        </div>
+
+        <div class="field">
+          <label for="phone">
+            <span class="label-icon green">📱</span>เบอร์โทรศัพท์<span class="required">*</span>
+          </label>
+          <div class="input-wrap">
+            <span class="input-icon">📞</span>
+            <input type="tel" id="phone" name="phone" placeholder="0812345678" maxlength="10" autocomplete="tel">
+          </div>
+          <div class="hint">ตัวเลข 10 หลัก ไม่ต้องใส่ขีด</div>
+          <div class="error-msg" id="phoneErr">⚠️ กรุณากรอกเบอร์โทรศัพท์ 10 หลักให้ถูกต้อง</div>
+        </div>
+
+        <div class="divider"></div>
+        <button type="submit">ส่งข้อมูล &rarr;</button>
+      </form>
+
+      <div class="success-screen" id="successScreen">
+        <div class="success-circle">✓</div>
+        <div class="success-title">ส่งข้อมูลเรียบร้อย!</div>
+        <div class="success-sub">ขอบคุณที่กรอกแบบสอบถาม<br>เราได้รับข้อมูลของคุณแล้ว</div>
+        <div class="btn-row">
+          <button class="btn-reset" id="btnReset">กรอกใหม่</button>
+          <button class="btn-admin" onclick="location.href='admin.html'">ดูหลังบ้าน</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('contactForm');
+
+    function setError(inputId, errId, hasError) {
+      const input = document.getElementById(inputId);
+      const err   = document.getElementById(errId);
+      input.classList.toggle('error', hasError);
+      input.classList.toggle('valid', !hasError && input.value.trim() !== '');
+      err.classList.toggle('show', hasError);
+      return !hasError;
+    }
+
+    function saveRegistration(name, email, phone) {
+      const data = JSON.parse(localStorage.getItem('registrations') || '[]');
+      data.push({ id: Date.now(), name, email, phone, date: new Date().toISOString() });
+      localStorage.setItem('registrations', JSON.stringify(data));
+    }
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name  = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+
+      const allOk = [
+        setError('name',  'nameErr',  name === ''),
+        setError('email', 'emailErr', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)),
+        setError('phone', 'phoneErr', !/^0[0-9]{9}$/.test(phone)),
+      ].every(Boolean);
+
+      if (allOk) {
+        saveRegistration(name, email, phone);
+        form.style.display = 'none';
+        document.getElementById('successScreen').classList.add('show');
+      }
+    });
+
+    document.getElementById('btnReset').addEventListener('click', function() {
+      form.reset();
+      ['name','email','phone'].forEach(id =>
+        document.getElementById(id).classList.remove('error','valid')
+      );
+      document.getElementById('successScreen').classList.remove('show');
+      form.style.display = '';
+    });
+
+    document.getElementById('phone').addEventListener('input', function() {
+      this.value = this.value.replace(/\D/g, '');
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบหลังบ้าน — ผู้ลงทะเบียน</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Sarabun', 'Segoe UI', sans-serif;
+      background: #f1f5f9;
+      min-height: 100vh;
+      color: #2d3748;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      width: 240px; height: 100vh;
+      background: linear-gradient(180deg, #1e1b4b 0%, #312e81 60%, #4c1d95 100%);
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      z-index: 100;
+      box-shadow: 4px 0 20px rgba(0,0,0,0.15);
+    }
+
+    .sidebar-logo {
+      padding: 28px 24px 24px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .sidebar-logo .logo-icon {
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, #667eea, #f093fb);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      margin-bottom: 12px;
+    }
+    .sidebar-logo h2 { color: #fff; font-size: 15px; font-weight: 700; }
+    .sidebar-logo p  { color: rgba(255,255,255,0.5); font-size: 12px; margin-top: 2px; }
+
+    .sidebar-nav { padding: 16px 12px; flex: 1; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: rgba(255,255,255,0.6);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      margin-bottom: 4px;
+      text-decoration: none;
+    }
+    .nav-item:hover     { background: rgba(255,255,255,0.08); color: #fff; }
+    .nav-item.active    { background: rgba(255,255,255,0.15); color: #fff; }
+    .nav-item .nav-icon { font-size: 18px; width: 22px; text-align: center; }
+
+    .sidebar-footer {
+      padding: 16px 12px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    /* ── Main ── */
+    .main {
+      margin-left: 240px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Topbar */
+    .topbar {
+      background: #fff;
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #e2e8f0;
+      position: sticky; top: 0;
+      z-index: 50;
+    }
+
+    .topbar h1 { font-size: 20px; font-weight: 700; color: #1a202c; }
+    .topbar p  { font-size: 13px; color: #718096; margin-top: 1px; }
+
+    .topbar-actions { display: flex; align-items: center; gap: 10px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .btn:hover { opacity: 0.85; transform: translateY(-1px); }
+
+    .btn-primary   { background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; }
+    .btn-danger    { background: #fff0f0; color: #e53e3e; border: 1px solid #fed7d7; }
+    .btn-secondary { background: #f0f4ff; color: #667eea; border: 1px solid #c3d1ff; }
+
+    /* Content */
+    .content { padding: 28px 32px; flex: 1; }
+
+    /* Stat cards */
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+
+    .stat-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 1px 8px rgba(0,0,0,0.06);
+    }
+
+    .stat-icon {
+      width: 50px; height: 50px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .stat-icon.purple { background: #ede9fe; }
+    .stat-icon.blue   { background: #dbeafe; }
+    .stat-icon.green  { background: #dcfce7; }
+
+    .stat-info { min-width: 0; }
+    .stat-value { font-size: 28px; font-weight: 700; color: #1a202c; line-height: 1; }
+    .stat-label { font-size: 13px; color: #718096; margin-top: 4px; }
+
+    /* Table card */
+    .table-card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 1px 8px rgba(0,0,0,0.06);
+      overflow: hidden;
+    }
+
+    .table-header {
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #f0f4f8;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .table-title { font-size: 16px; font-weight: 700; color: #1a202c; }
+    .table-sub   { font-size: 13px; color: #718096; margin-top: 2px; }
+
+    /* Search */
+    .search-wrap { position: relative; }
+    .search-wrap input {
+      padding: 8px 12px 8px 36px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      color: #2d3748;
+      background: #f8fafc;
+      outline: none;
+      width: 220px;
+      transition: border-color 0.2s;
+    }
+    .search-wrap input:focus { border-color: #667eea; background: #fff; }
+    .search-wrap .search-icon {
+      position: absolute;
+      left: 10px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+
+    table { width: 100%; border-collapse: collapse; }
+
+    thead { background: #f8fafc; }
+
+    th {
+      padding: 12px 20px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 700;
+      color: #718096;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      white-space: nowrap;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    td {
+      padding: 14px 20px;
+      font-size: 14px;
+      border-bottom: 1px solid #f0f4f8;
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    tbody tr { transition: background 0.15s; }
+    tbody tr:hover { background: #f8fafc; }
+
+    .td-num {
+      font-size: 12px;
+      color: #a0aec0;
+      font-weight: 600;
+    }
+
+    .avatar {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      margin-right: 10px;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    .name-cell { display: flex; align-items: center; }
+    .name-text { font-weight: 600; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-green { background: #f0fff4; color: #38a169; }
+
+    .btn-delete {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 6px;
+      border-radius: 6px;
+      transition: background 0.15s;
+      color: #e53e3e;
+    }
+    .btn-delete:hover { background: #fff5f5; }
+
+    /* Empty state */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 24px;
+      color: #a0aec0;
+    }
+    .empty-icon { font-size: 48px; margin-bottom: 16px; }
+    .empty-title { font-size: 16px; font-weight: 600; color: #718096; }
+    .empty-sub   { font-size: 13px; margin-top: 4px; }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.show { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      padding: 32px;
+      width: 340px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      animation: fadeUp 0.2s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-icon { font-size: 40px; margin-bottom: 12px; }
+    .modal h3   { font-size: 18px; font-weight: 700; color: #1a202c; }
+    .modal p    { font-size: 14px; color: #718096; margin-top: 6px; line-height: 1.5; }
+    .modal-btns { display: flex; gap: 10px; margin-top: 24px; }
+    .modal-btns button { flex: 1; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 28px; right: 28px;
+      background: #1a202c;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      z-index: 300;
+      animation: slideIn 0.25s ease;
+    }
+    .toast.show { display: flex; }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { width: 200px; }
+      .main { margin-left: 200px; }
+      .stats { grid-template-columns: 1fr; }
+      .content { padding: 20px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">⚙️</div>
+      <h2>Admin Panel</h2>
+      <p>ระบบหลังบ้าน</p>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item active" href="admin.html">
+        <span class="nav-icon">👥</span> ผู้ลงทะเบียน
+      </a>
+      <a class="nav-item" href="form.html">
+        <span class="nav-icon">📋</span> แบบสอบถาม
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <a class="nav-item" href="form.html">
+        <span class="nav-icon">↩️</span> กลับหน้าหลัก
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div>
+        <h1>รายชื่อผู้ลงทะเบียน</h1>
+        <p id="lastUpdate">—</p>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-secondary" onclick="exportCSV()">⬇️ Export CSV</button>
+        <button class="btn btn-danger" onclick="openClearModal()">🗑️ ล้างข้อมูลทั้งหมด</button>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+
+      <!-- Stats -->
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-icon purple">👥</div>
+          <div class="stat-info">
+            <div class="stat-value" id="statTotal">0</div>
+            <div class="stat-label">ผู้ลงทะเบียนทั้งหมด</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue">📅</div>
+          <div class="stat-info">
+            <div class="stat-value" id="statToday">0</div>
+            <div class="stat-label">ลงทะเบียนวันนี้</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">📊</div>
+          <div class="stat-info">
+            <div class="stat-value" id="statWeek">0</div>
+            <div class="stat-label">ลงทะเบียนสัปดาห์นี้</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="table-card">
+        <div class="table-header">
+          <div>
+            <div class="table-title">รายชื่อผู้ลงทะเบียน</div>
+            <div class="table-sub" id="tableSubtitle">กำลังโหลด...</div>
+          </div>
+          <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchInput" placeholder="ค้นหาชื่อ / อีเมล / เบอร์โทร">
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>ชื่อ-นามสกุล</th>
+                <th>อีเมล</th>
+                <th>เบอร์โทร</th>
+                <th>วันที่ลงทะเบียน</th>
+                <th>สถานะ</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+          <div class="empty-state" id="emptyState" style="display:none">
+            <div class="empty-icon">📭</div>
+            <div class="empty-title">ยังไม่มีข้อมูลผู้ลงทะเบียน</div>
+            <div class="empty-sub">เมื่อมีคนกรอกแบบสอบถาม ข้อมูลจะปรากฏที่นี่</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Delete one modal -->
+  <div class="modal-overlay" id="deleteModal">
+    <div class="modal">
+      <div class="modal-icon">🗑️</div>
+      <h3>ลบรายการนี้?</h3>
+      <p>ข้อมูลของ <strong id="deleteTarget"></strong> จะถูกลบอย่างถาวร</p>
+      <div class="modal-btns">
+        <button class="btn btn-secondary" onclick="closeModals()">ยกเลิก</button>
+        <button class="btn btn-danger" id="confirmDelete">ลบเลย</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clear all modal -->
+  <div class="modal-overlay" id="clearModal">
+    <div class="modal">
+      <div class="modal-icon">⚠️</div>
+      <h3>ล้างข้อมูลทั้งหมด?</h3>
+      <p>รายชื่อผู้ลงทะเบียนทั้งหมดจะถูกลบและไม่สามารถกู้คืนได้</p>
+      <div class="modal-btns">
+        <button class="btn btn-secondary" onclick="closeModals()">ยกเลิก</button>
+        <button class="btn btn-danger" onclick="clearAll()">ล้างข้อมูล</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let allData = [];
+    let deleteId = null;
+
+    /* ── Load & Render ── */
+    function load() {
+      allData = JSON.parse(localStorage.getItem('registrations') || '[]')
+                  .sort((a, b) => b.id - a.id);
+      applyFilter();
+      updateStats();
+      updateLastUpdate();
+    }
+
+    function updateStats() {
+      const now   = new Date();
+      const today = now.toDateString();
+      const weekAgo = now - 7 * 86400000;
+
+      document.getElementById('statTotal').textContent = allData.length;
+      document.getElementById('statToday').textContent =
+        allData.filter(r => new Date(r.date).toDateString() === today).length;
+      document.getElementById('statWeek').textContent =
+        allData.filter(r => new Date(r.date) >= weekAgo).length;
+    }
+
+    function updateLastUpdate() {
+      const el = document.getElementById('lastUpdate');
+      if (!allData.length) { el.textContent = 'ยังไม่มีข้อมูล'; return; }
+      const last = new Date(allData[0].date);
+      el.textContent = 'อัปเดตล่าสุด: ' + last.toLocaleString('th-TH');
+    }
+
+    function applyFilter() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const filtered = q
+        ? allData.filter(r =>
+            r.name.toLowerCase().includes(q) ||
+            r.email.toLowerCase().includes(q) ||
+            r.phone.includes(q))
+        : allData;
+      renderTable(filtered);
+    }
+
+    function renderTable(data) {
+      const tbody   = document.getElementById('tableBody');
+      const empty   = document.getElementById('emptyState');
+      const subtitle = document.getElementById('tableSubtitle');
+
+      subtitle.textContent = `ทั้งหมด ${data.length} รายการ`;
+
+      if (!data.length) {
+        tbody.innerHTML = '';
+        empty.style.display = '';
+        return;
+      }
+      empty.style.display = 'none';
+
+      tbody.innerHTML = data.map((r, i) => `
+        <tr>
+          <td class="td-num">${i + 1}</td>
+          <td>
+            <div class="name-cell">
+              <div class="avatar">${r.name.charAt(0)}</div>
+              <span class="name-text">${esc(r.name)}</span>
+            </div>
+          </td>
+          <td>${esc(r.email)}</td>
+          <td>${esc(r.phone)}</td>
+          <td>${formatDate(r.date)}</td>
+          <td><span class="badge badge-green">✓ ลงทะเบียนแล้ว</span></td>
+          <td>
+            <button class="btn-delete" title="ลบ" onclick="openDeleteModal(${r.id}, '${esc(r.name)}')">🗑️</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    /* ── Helpers ── */
+    function esc(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    function formatDate(iso) {
+      return new Date(iso).toLocaleString('th-TH', {
+        year: 'numeric', month: 'short', day: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerHTML = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    /* ── Modals ── */
+    function openDeleteModal(id, name) {
+      deleteId = id;
+      document.getElementById('deleteTarget').textContent = name;
+      document.getElementById('deleteModal').classList.add('show');
+    }
+
+    function openClearModal() {
+      document.getElementById('clearModal').classList.add('show');
+    }
+
+    function closeModals() {
+      document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('show'));
+      deleteId = null;
+    }
+
+    document.getElementById('confirmDelete').addEventListener('click', function() {
+      allData = allData.filter(r => r.id !== deleteId);
+      localStorage.setItem('registrations', JSON.stringify(allData));
+      closeModals();
+      applyFilter();
+      updateStats();
+      updateLastUpdate();
+      showToast('🗑️ ลบรายการเรียบร้อยแล้ว');
+    });
+
+    function clearAll() {
+      localStorage.removeItem('registrations');
+      allData = [];
+      closeModals();
+      applyFilter();
+      updateStats();
+      updateLastUpdate();
+      showToast('🗑️ ล้างข้อมูลทั้งหมดเรียบร้อยแล้ว');
+    }
+
+    /* ── Export CSV ── */
+    function exportCSV() {
+      if (!allData.length) { showToast('⚠️ ไม่มีข้อมูลให้ Export'); return; }
+      const header = ['ลำดับ','ชื่อ-นามสกุล','อีเมล','เบอร์โทร','วันที่ลงทะเบียน'];
+      const rows = allData.map((r, i) => [
+        i + 1,
+        `"${r.name}"`,
+        `"${r.email}"`,
+        `"${r.phone}"`,
+        `"${formatDate(r.date)}"`
+      ]);
+      const csv = '﻿' + [header, ...rows].map(r => r.join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      a.download = `registrations_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      showToast('✅ Export CSV เรียบร้อยแล้ว');
+    }
+
+    /* ── Search ── */
+    document.getElementById('searchInput').addEventListener('input', applyFilter);
+
+    /* ── Close modal on backdrop click ── */
+    document.querySelectorAll('.modal-overlay').forEach(el => {
+      el.addEventListener('click', function(e) {
+        if (e.target === this) closeModals();
+      });
+    });
+
+    /* ── Init ── */
+    load();
+  </script>
+</body>
+</html>
