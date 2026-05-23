@@ -1,0 +1,11 @@
+{
+  "name": "ai-lottery",
+  "version": "1.0.0",
+  "description": "วงล้อมหาสนุก สลากกินแบ่งรัฐบาล",
+  "scripts": {
+    "start": "http-server . -p $PORT --cors -c-1"
+  },
+  "dependencies": {
+    "http-server": "^14.1.1"
+  }
+}
