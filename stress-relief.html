@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌿 ผ่อนคลาย – โปรแกรมลดความเครียด</title>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:       #0d1b2a;
+      --surface:  #152235;
+      --surface2: #1e3048;
+      --teal:     #0ea5e9;
+      --green:    #10b981;
+      --gold:     #f59e0b;
+      --pink:     #ec4899;
+      --purple:   #8b5cf6;
+      --text:     #e2e8f0;
+      --muted:    rgba(226,232,240,.45);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family:'Kanit',sans-serif;
+      background:var(--bg); color:var(--text);
+      min-height:100vh; overflow-x:hidden;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background:linear-gradient(135deg,#0d2137,#0a3d2e);
+      padding:16px 20px 10px;
+      text-align:center;
+      border-bottom:2px solid rgba(16,185,129,.3);
+    }
+    .app-title {
+      font-size:clamp(1.5em,4vw,2.2em); font-weight:900;
+      background:linear-gradient(90deg,#10b981,#0ea5e9,#8b5cf6);
+      background-size:200% auto;
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text; animation:shimmer 4s linear infinite;
+    }
+    @keyframes shimmer { to { background-position:200% center; } }
+    .app-sub { font-size:.8em; color:rgba(16,185,129,.7); margin-top:3px; }
+
+    /* ── CHARACTERS ── */
+    .chars {
+      display:flex; justify-content:center; gap:12px;
+      padding:8px 0 4px; flex-wrap:wrap;
+    }
+    .char { font-size:1.8em; display:inline-block; }
+    .char:nth-child(1){animation:float1 3s ease-in-out infinite;}
+    .char:nth-child(2){animation:float2 3.5s ease-in-out infinite .3s;}
+    .char:nth-child(3){animation:float1 4s ease-in-out infinite .6s;}
+    .char:nth-child(4){animation:float2 3.2s ease-in-out infinite .9s;}
+    .char:nth-child(5){animation:float1 3.8s ease-in-out infinite .4s;}
+    @keyframes float1 { 0%,100%{transform:translateY(0) rotate(-5deg);} 50%{transform:translateY(-10px) rotate(5deg);} }
+    @keyframes float2 { 0%,100%{transform:translateY(0) scale(1);} 50%{transform:translateY(-12px) scale(1.1);} }
+
+    /* ── TAB NAV ── */
+    .tab-nav {
+      display:flex; background:var(--surface);
+      border-bottom:2px solid rgba(14,165,233,.2);
+      overflow-x:auto; -webkit-overflow-scrolling:touch;
+    }
+    .tab-nav::-webkit-scrollbar { display:none; }
+    .tab-btn {
+      flex:1; min-width:80px; padding:12px 8px;
+      font-family:'Kanit',sans-serif; font-size:.85em; font-weight:600;
+      background:none; border:none; color:var(--muted);
+      cursor:pointer; transition:all .3s; white-space:nowrap;
+      border-bottom:3px solid transparent;
+    }
+    .tab-btn.active { color:var(--teal); border-bottom-color:var(--teal); }
+    .tab-btn:hover:not(.active) { color:var(--text); }
+
+    /* ── CONTENT ── */
+    .pane { display:none; padding:16px; animation:fadeIn .3s; }
+    .pane.active { display:block; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(8px);} to{opacity:1;transform:translateY(0);} }
+
+    /* ── CARDS ── */
+    .card {
+      background:var(--surface); border-radius:14px;
+      padding:16px; margin-bottom:14px;
+      border:1px solid rgba(255,255,255,.07);
+    }
+    .card-title {
+      font-size:1em; font-weight:700; color:var(--teal);
+      margin-bottom:10px; display:flex; align-items:center; gap:8px;
+    }
+
+    /* ── DASHBOARD ── */
+    .greeting { font-size:1.4em; font-weight:700; margin-bottom:4px; }
+    .quote-box {
+      background:linear-gradient(135deg,rgba(16,185,129,.15),rgba(14,165,233,.1));
+      border:1px solid rgba(16,185,129,.3); border-radius:12px;
+      padding:14px 16px; margin:14px 0; font-size:.95em; line-height:1.6;
+      font-style:italic; color:rgba(226,232,240,.85);
+    }
+    .stats-row { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    .stat-box {
+      background:var(--surface2); border-radius:12px;
+      padding:12px 8px; text-align:center;
+    }
+    .stat-val { font-size:1.8em; font-weight:900; }
+    .stat-lbl { font-size:.7em; color:var(--muted); margin-top:2px; }
+    .milestone-list { list-style:none; }
+    .milestone-list li {
+      padding:8px 0; border-bottom:1px solid rgba(255,255,255,.06);
+      display:flex; align-items:center; gap:10px; font-size:.9em;
+    }
+    .milestone-list li:last-child { border:none; }
+    .m-check {
+      width:22px; height:22px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      font-size:.8em; flex-shrink:0;
+      background:rgba(16,185,129,.2); border:2px solid var(--green);
+    }
+
+    /* ── BREATHING ── */
+    .tech-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+    .tech-btn {
+      flex:1; min-width:90px; padding:8px 10px;
+      background:var(--surface2); border:2px solid rgba(255,255,255,.1);
+      border-radius:25px; color:var(--text); font-family:'Kanit',sans-serif;
+      font-size:.82em; font-weight:600; cursor:pointer; transition:all .3s; text-align:center;
+    }
+    .tech-btn.active {
+      background:rgba(14,165,233,.2); border-color:var(--teal); color:var(--teal);
+    }
+    .breath-arena {
+      display:flex; flex-direction:column;
+      align-items:center; padding:20px 0 10px;
+    }
+    .breath-outer {
+      width:220px; height:220px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      background:rgba(14,165,233,.05);
+      border:2px solid rgba(14,165,233,.2);
+      position:relative; margin-bottom:24px;
+    }
+    .breath-circle {
+      width:150px; height:150px; border-radius:50%;
+      background:radial-gradient(circle at 40% 35%, #38bdf8, #0369a1);
+      box-shadow:0 0 30px rgba(14,165,233,.4);
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      transition:transform 1s ease-in-out, box-shadow 1s ease-in-out;
+    }
+    .breath-phase { font-size:.85em; font-weight:700; color:#fff; }
+    .breath-count { font-size:2em; font-weight:900; color:#fff; line-height:1; }
+    .breath-ripple {
+      position:absolute; inset:0; border-radius:50%;
+      border:2px solid rgba(14,165,233,.3);
+      animation:ripple 2s ease-out infinite;
+    }
+    @keyframes ripple {
+      0%   { transform:scale(1); opacity:.6; }
+      100% { transform:scale(1.35); opacity:0; }
+    }
+    .start-btn {
+      padding:13px 50px; font-size:1.1em; font-weight:700;
+      font-family:'Kanit',sans-serif;
+      background:linear-gradient(135deg,#10b981,#0ea5e9);
+      border:none; border-radius:50px; color:#fff;
+      cursor:pointer; transition:all .3s;
+      box-shadow:0 4px 24px rgba(16,185,129,.4);
+    }
+    .start-btn:hover { transform:translateY(-2px); box-shadow:0 6px 32px rgba(16,185,129,.6); }
+    .session-badge {
+      margin-top:16px; display:flex; align-items:center;
+      gap:8px; color:var(--muted); font-size:.85em;
+    }
+    .session-num { color:var(--gold); font-weight:700; font-size:1.1em; }
+
+    /* ── MOOD LOG ── */
+    .mood-grid {
+      display:grid; grid-template-columns:repeat(5,1fr); gap:8px;
+      margin-bottom:16px;
+    }
+    .mood-btn {
+      aspect-ratio:1; display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      background:var(--surface2); border:2px solid transparent;
+      border-radius:12px; cursor:pointer; font-size:1.6em;
+      transition:all .2s;
+    }
+    .mood-btn span { font-size:.5em; margin-top:2px; color:var(--muted); font-family:'Kanit',sans-serif; }
+    .mood-btn:hover { transform:scale(1.1); }
+    .mood-btn.selected { border-color:var(--teal); background:rgba(14,165,233,.15); }
+    .slider-wrap { margin:14px 0; }
+    .slider-label {
+      display:flex; justify-content:space-between;
+      font-size:.82em; color:var(--muted); margin-bottom:6px;
+    }
+    input[type=range] {
+      width:100%; -webkit-appearance:none; height:6px;
+      border-radius:3px; outline:none; cursor:pointer;
+      background:linear-gradient(to right,var(--green) 0%,var(--gold) 50%,#ef4444 100%);
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance:none; width:20px; height:20px;
+      border-radius:50%; background:#fff;
+      box-shadow:0 2px 8px rgba(0,0,0,.3); cursor:pointer;
+    }
+    textarea {
+      width:100%; background:var(--surface2);
+      border:1px solid rgba(255,255,255,.1); border-radius:10px;
+      color:var(--text); font-family:'Kanit',sans-serif; font-size:.9em;
+      padding:10px 12px; resize:vertical; min-height:80px;
+      outline:none; transition:border .3s;
+    }
+    textarea:focus { border-color:rgba(14,165,233,.5); }
+    .save-btn {
+      width:100%; margin-top:12px; padding:12px;
+      background:linear-gradient(135deg,#8b5cf6,#ec4899);
+      border:none; border-radius:12px; color:#fff;
+      font-family:'Kanit',sans-serif; font-size:1em; font-weight:700;
+      cursor:pointer; transition:all .3s;
+    }
+    .save-btn:hover { opacity:.9; transform:translateY(-1px); }
+    .history-item {
+      display:flex; align-items:center; gap:12px;
+      padding:10px 0; border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .history-item:last-child { border:none; }
+    .h-emoji { font-size:1.8em; }
+    .h-info { flex:1; }
+    .h-date { font-size:.72em; color:var(--muted); }
+    .h-note { font-size:.82em; margin-top:2px; }
+    .h-stress {
+      font-size:.75em; padding:3px 9px;
+      border-radius:20px; font-weight:700; white-space:nowrap;
+    }
+
+    /* ── TECHNIQUES ── */
+    .cat-row { display:flex; gap:7px; flex-wrap:wrap; margin-bottom:16px; }
+    .cat-btn {
+      padding:6px 14px; border-radius:20px;
+      background:var(--surface2); border:1px solid rgba(255,255,255,.1);
+      color:var(--muted); font-family:'Kanit',sans-serif; font-size:.8em;
+      font-weight:600; cursor:pointer; transition:all .3s;
+    }
+    .cat-btn.active { background:rgba(16,185,129,.2); border-color:var(--green); color:var(--green); }
+    .tip-card {
+      background:var(--surface); border-radius:14px;
+      padding:14px; margin-bottom:12px;
+      border-left:4px solid var(--green);
+      transition:transform .2s;
+    }
+    .tip-card:hover { transform:translateX(4px); }
+    .tip-card[data-cat="physical"]  { border-color:#f59e0b; }
+    .tip-card[data-cat="mental"]    { border-color:#8b5cf6; }
+    .tip-card[data-cat="work"]      { border-color:#0ea5e9; }
+    .tip-card[data-cat="family"]    { border-color:#ec4899; }
+    .tip-card[data-cat="breathe"]   { border-color:#10b981; }
+    .tip-header { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+    .tip-icon { font-size:1.5em; }
+    .tip-title { font-size:.95em; font-weight:700; }
+    .tip-desc { font-size:.82em; color:rgba(226,232,240,.7); line-height:1.6; }
+    .tip-steps { margin-top:10px; padding-left:16px; }
+    .tip-steps li { font-size:.8em; color:var(--muted); margin-bottom:4px; line-height:1.5; }
+    .tip-card.hidden { display:none; }
+
+    /* ── TOAST ── */
+    .toast {
+      position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(60px);
+      background:var(--green); color:#fff;
+      padding:12px 28px; border-radius:50px;
+      font-weight:700; font-size:.9em;
+      z-index:999; transition:transform .3s, opacity .3s; opacity:0;
+    }
+    .toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+
+    @media(max-width:380px) {
+      .mood-grid { grid-template-columns:repeat(5,1fr); }
+      .stats-row { grid-template-columns:repeat(3,1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="app-title">🌿 ผ่อนคลาย</div>
+  <div class="app-sub">โปรแกรมลดความเครียด · Kayan 5-3-2 Framework</div>
+  <div class="chars">
+    <span class="char">🌱</span>
+    <span class="char">🌊</span>
+    <span class="char">☁️</span>
+    <span class="char">🌙</span>
+    <span class="char">🌸</span>
+  </div>
+</header>
+
+<div class="tab-nav">
+  <button class="tab-btn active" data-tab="home"    onclick="switchTab('home')">🏠 หน้าหลัก</button>
+  <button class="tab-btn"        data-tab="breathe" onclick="switchTab('breathe')">🫁 หายใจ</button>
+  <button class="tab-btn"        data-tab="mood"    onclick="switchTab('mood')">📝 บันทึก</button>
+  <button class="tab-btn"        data-tab="tips"    onclick="switchTab('tips')">💡 เทคนิค</button>
+</div>
+
+<!-- ══ HOME ══ -->
+<div class="pane active" id="pane-home">
+  <div class="greeting" id="greeting">สวัสดี Kayan 👋</div>
+  <div style="color:var(--muted);font-size:.85em;margin-bottom:12px;" id="dateStr"></div>
+
+  <div class="quote-box" id="quoteBox"></div>
+
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-val" id="statStreak" style="color:var(--gold)">0</div>
+      <div class="stat-lbl">🔥 วันติดต่อ</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val" id="statBreath" style="color:var(--teal)">0</div>
+      <div class="stat-lbl">🫁 รอบวันนี้</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val" id="statMood" style="color:var(--pink)">—</div>
+      <div class="stat-lbl">😊 ล่าสุด</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <div class="card-title">🏆 เป้าหมาย (Trophy)</div>
+    <ul class="milestone-list">
+      <li><div class="m-check">✓</div> ตัวเองและครอบครัวมีสุขภาพดีขึ้น</li>
+      <li><div class="m-check" style="background:rgba(14,165,233,.2);border-color:var(--teal);">1</div> ลดอาการเหนื่อยง่าย เจ็บป่วยบ่อย</li>
+      <li><div class="m-check" style="background:rgba(139,92,246,.2);border-color:var(--purple);">2</div> อารมณ์ดีขึ้น จัดการความกดดันได้</li>
+      <li><div class="m-check" style="background:rgba(245,158,11,.2);border-color:var(--gold);">3</div> รู้วิธีรับมือกับปัญหา · ปล่อยวาง</li>
+    </ul>
+  </div>
+
+  <div style="display:flex;gap:10px;margin-top:4px;">
+    <button onclick="switchTab('breathe')" style="flex:1;padding:11px;background:rgba(14,165,233,.2);border:1px solid var(--teal);border-radius:12px;color:var(--teal);font-family:'Kanit',sans-serif;font-weight:700;cursor:pointer;font-size:.9em;">
+      🫁 เริ่มหายใจ
+    </button>
+    <button onclick="switchTab('mood')" style="flex:1;padding:11px;background:rgba(139,92,246,.2);border:1px solid var(--purple);border-radius:12px;color:var(--purple);font-family:'Kanit',sans-serif;font-weight:700;cursor:pointer;font-size:.9em;">
+      📝 บันทึกอารมณ์
+    </button>
+  </div>
+</div>
+
+<!-- ══ BREATHE ══ -->
+<div class="pane" id="pane-breathe">
+  <div class="card-title" style="margin-bottom:12px;">🫁 เลือกเทคนิค</div>
+  <div class="tech-row">
+    <button class="tech-btn active" data-tech="box"  onclick="selectTech('box')">📦 Box Breathing<br><small style="opacity:.6">4-4-4-4 วินาที</small></button>
+    <button class="tech-btn"        data-tech="478"  onclick="selectTech('478')">💤 4-7-8<br><small style="opacity:.6">ก่อนนอน</small></button>
+    <button class="tech-btn"        data-tech="calm" onclick="selectTech('calm')">🌊 ผ่อนคลาย<br><small style="opacity:.6">5-5 วินาที</small></button>
+  </div>
+
+  <div class="breath-arena">
+    <div class="breath-outer">
+      <div class="breath-ripple"></div>
+      <div class="breath-circle" id="breathCircle">
+        <div class="breath-phase" id="phaseLabel">พร้อมเริ่ม</div>
+        <div class="breath-count" id="breathCount">—</div>
+      </div>
+    </div>
+    <button class="start-btn" id="startBtn" onclick="toggleBreath()">▶ เริ่ม</button>
+    <div class="session-badge">🫁 วันนี้หายใจแล้ว <span class="session-num" id="sessCount">0</span> รอบ</div>
+  </div>
+
+  <div class="card" style="margin-top:8px;">
+    <div class="card-title">ℹ️ วิธีหายใจ Box Breathing</div>
+    <div id="techDesc" style="font-size:.85em;color:var(--muted);line-height:1.7;">
+      เทคนิคที่ใช้ในกองทัพสหรัฐและนักกีฬาระดับโลก<br>
+      ช่วยลดความเครียด ความวิตกกังวล และเพิ่มสมาธิ
+    </div>
+  </div>
+</div>
+
+<!-- ══ MOOD ══ -->
+<div class="pane" id="pane-mood">
+  <div class="card-title" style="margin-bottom:10px;">😊 อารมณ์ตอนนี้เป็นอย่างไร?</div>
+  <div class="mood-grid" id="moodGrid"></div>
+
+  <div class="slider-wrap">
+    <div class="slider-label">
+      <span>ความเครียด</span>
+      <span id="stressVal" style="color:var(--gold);font-weight:700;">5</span>
+    </div>
+    <input type="range" min="1" max="10" value="5" id="stressSlider"
+      oninput="document.getElementById('stressVal').textContent=this.value" />
+    <div class="slider-label" style="margin-top:4px;">
+      <span style="color:var(--green)">1 ผ่อนคลาย</span>
+      <span style="color:#ef4444">10 เครียดมาก</span>
+    </div>
+  </div>
+
+  <textarea id="moodNote" placeholder="บันทึกความรู้สึก… ทำอะไรอยู่? เกิดอะไรขึ้น? (ไม่บังคับ)"></textarea>
+  <button class="save-btn" onclick="saveMood()">💾 บันทึกอารมณ์</button>
+
+  <div style="margin-top:20px;">
+    <div class="card-title">📅 ประวัติล่าสุด</div>
+    <div id="historyList"><div style="color:var(--muted);font-size:.85em;text-align:center;padding:20px;">ยังไม่มีข้อมูล เริ่มบันทึกวันนี้เลย! 🌱</div></div>
+  </div>
+</div>
+
+<!-- ══ TIPS ══ -->
+<div class="pane" id="pane-tips">
+  <div class="card-title" style="margin-bottom:10px;">💡 เทคนิคลดความเครียด</div>
+  <div class="cat-row">
+    <button class="cat-btn active" onclick="filterTips('all')">ทั้งหมด</button>
+    <button class="cat-btn" onclick="filterTips('breathe')">🫁 หายใจ</button>
+    <button class="cat-btn" onclick="filterTips('physical')">🏃 กาย</button>
+    <button class="cat-btn" onclick="filterTips('mental')">🧠 จิตใจ</button>
+    <button class="cat-btn" onclick="filterTips('work')">💼 งาน</button>
+    <button class="cat-btn" onclick="filterTips('family')">👨‍👩‍👧 ครอบครัว</button>
+  </div>
+  <div id="tipsContainer"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+//  DATA
+// ============================================================
+const MOODS = [
+  { emoji:'😰', label:'เครียดมาก' },
+  { emoji:'😟', label:'กังวล' },
+  { emoji:'😕', label:'ไม่สบาย' },
+  { emoji:'😐', label:'กลางๆ' },
+  { emoji:'🙂', label:'โอเค' },
+  { emoji:'😊', label:'ดี' },
+  { emoji:'😄', label:'ดีมาก' },
+  { emoji:'🥰', label:'ยอดเยี่ยม' },
+  { emoji:'🤩', label:'สุดยอด!' },
+  { emoji:'😴', label:'เหนื่อย' },
+];
+
+const QUOTES = [
+  '"การหายใจลึกๆ เพียงไม่กี่วินาที คือพลังที่คุณให้ตัวเองได้ทุกวัน"',
+  '"ปัญหาทุกอย่างมีทางออก ขอแค่อย่าแบกทุกอย่างไว้คนเดียว"',
+  '"ร่างกายบอกเราเสมอว่าต้องการอะไร ลองฟังมันบ้าง"',
+  '"ความเครียดไม่ใช่ศัตรู แต่เป็นสัญญาณให้ดูแลตัวเองมากขึ้น"',
+  '"วันนี้ดูแลตัวเอง คือการดูแลครอบครัวในอนาคต"',
+  '"ปล่อยวางสิ่งที่ควบคุมไม่ได้ โฟกัสสิ่งที่ทำได้"',
+  '"ก้าวเล็กๆ ทุกวัน คือการเดินทางที่ยิ่งใหญ่"',
+  '"สุขภาพดีคือของขวัญที่ดีที่สุดที่ให้ครอบครัว"',
+];
+
+const TECHNIQUES = {
+  box:  { name:'Box Breathing', desc:'เทคนิคที่ใช้ในกองทัพและนักกีฬาโลก ลดความเครียดและเพิ่มสมาธิ', phases:[{l:'หายใจเข้า',d:4},{l:'กลั้นหายใจ',d:4},{l:'หายใจออก',d:4},{l:'กลั้นหายใจ',d:4}] },
+  '478':{ name:'4-7-8 Breathing', desc:'เหมาะสำหรับก่อนนอน ช่วยให้ระบบประสาทสงบและหลับได้ง่ายขึ้น', phases:[{l:'หายใจเข้า',d:4},{l:'กลั้นหายใจ',d:7},{l:'หายใจออก',d:8}] },
+  calm: { name:'ผ่อนคลาย 5-5', desc:'เทคนิคง่ายๆ สำหรับทุกสถานการณ์ ลดความดันโลหิตและคลายกล้ามเนื้อ', phases:[{l:'หายใจเข้า',d:5},{l:'หายใจออก',d:5}] },
+};
+
+const TIPS_DATA = [
+  { cat:'breathe', icon:'🫁', title:'Box Breathing', desc:'หายใจเข้า-กลั้น-ออก-กลั้น แต่ละช่วง 4 วินาที ทำ 4 รอบ ลดอาการแพนิคและความกดดันได้ทันที', steps:['หายใจเข้าทางจมูก 4 วินาที','กลั้นหายใจ 4 วินาที','หายใจออกทางปาก 4 วินาที','กลั้นหายใจ 4 วินาที','ทำซ้ำ 4-6 รอบ'] },
+  { cat:'breathe', icon:'💤', title:'4-7-8 ก่อนนอน', desc:'ช่วยลดความวิตกกังวลก่อนนอน ทำให้ร่างกายผ่อนคลายและหลับง่ายขึ้น แก้ปัญหาอารมณ์ไม่ดี', steps:['หายใจเข้า 4 วินาที','กลั้นหายใจ 7 วินาที','หายใจออกช้าๆ 8 วินาที','ทำ 3-4 รอบก่อนนอน'] },
+  { cat:'physical', icon:'🚶', title:'เดินช้าๆ 10 นาที', desc:'การเดินลดฮอร์โมนความเครียด (Cortisol) และเพิ่มเอนดอร์ฟิน แก้ปัญหาร่างกายเหนื่อยง่าย', steps:['ออกนอกอาคารหรือหาพื้นที่เปิดโล่ง','เดินช้าๆ ไม่ต้องรีบ','สังเกตสิ่งรอบข้าง ต้นไม้ ท้องฟ้า','หายใจลึกๆ ทุก 3-4 ก้าว','วางโทรศัพท์ไว้ก่อน'] },
+  { cat:'physical', icon:'🧘', title:'Stretch ที่โต๊ะทำงาน', desc:'ลดความตึงเครียดของกล้ามเนื้อจากการนั่งทำงานนาน ป้องกันร่างกายเหนื่อยล้า', steps:['หมุนไหล่วนช้าๆ 10 ครั้ง','เอียงคอซ้าย-ขวาช้าๆ 5 วินาทีละข้าง','ยืนขึ้นบิดตัวซ้าย-ขวา','นวดต้นคอเบาๆ 1-2 นาที','ทำทุก 1 ชั่วโมง'] },
+  { cat:'physical', icon:'💧', title:'ดื่มน้ำให้พอ', desc:'ขาดน้ำทำให้สมองทำงานช้า อารมณ์ไม่ดี และร่างกายเหนื่อยง่าย ดื่มน้ำช่วยได้มาก', steps:['ดื่มน้ำเปล่า 8 แก้วต่อวัน','ตั้งเตือนทุก 1-2 ชั่วโมง','ดื่มน้ำก่อนรู้สึกกระหาย','ลดชา-กาแฟหลัง 2 โมงบ่าย'] },
+  { cat:'mental', icon:'📓', title:'เขียนระบาย (Journaling)', desc:'การเขียนความรู้สึกออกมาช่วยลดภาระทางจิตใจ ช่วยปล่อยวางปัญหาที่สะสม', steps:['หากระดาษหรือสมุด','เขียนสิ่งที่รู้สึกโดยไม่ตัดสิน','เขียน 3 สิ่งที่ขอบคุณวันนี้','ระบุปัญหา + 1 ทางออกที่ทำได้','เขียนก่อนนอน 10 นาที'] },
+  { cat:'mental', icon:'🎵', title:'ฟังเพลงผ่อนคลาย', desc:'เพลงจังหวะช้า 60-80 BPM ช่วยลดความดันโลหิตและทำให้สมองผ่อนคลายลง', steps:['เลือกเพลงที่ชอบ จังหวะช้า','หรือเสียงธรรมชาติ น้ำไหล ฝนตก','ใส่หูฟัง หลับตา หายใจลึกๆ','ฟัง 10-15 นาทีในเวลาพัก'] },
+  { cat:'mental', icon:'🧩', title:'5-4-3-2-1 Grounding', desc:'เทคนิคดึงสติกลับมาจากความคิดวนเวียน ช่วยได้ทันทีเมื่อรู้สึกเครียดหรือแพนิค', steps:['มอง 5 สิ่งที่เห็น','สัมผัส 4 สิ่ง รู้สึกพื้นผิว','ฟัง 3 เสียง รอบตัว','ดม 2 กลิ่น','รับรส 1 อย่าง'] },
+  { cat:'work', icon:'📋', title:'จัดลำดับงาน', desc:'ความกดดันมักมาจากงานที่กองสุม การจัดลำดับช่วยให้เห็นชัดว่าทำอะไรก่อน-หลัง', steps:['เขียนงานทั้งหมดที่ต้องทำ','แบ่งเป็น สำคัญ+เร่งด่วน / สำคัญแต่ไม่เร่ง','จัดการงาน 1 อย่างต่อครั้ง','หยุดพัก 5 นาทีทุก 25 นาที (Pomodoro)'] },
+  { cat:'work', icon:'🚪', title:'Boundary ที่ชัดเจน', desc:'การไม่ปล่อยวางงานเกิดจากไม่มี Boundary ชัดเจน กำหนดเวลาหยุดงานและรักษาไว้', steps:['กำหนดเวลาเลิกงานชัดเจน','ปิดการแจ้งเตือนงานหลังเวลางาน','ไม่เช็คอีเมลในช่วงพัก','บอกทีมว่าตอนไหนตอบได้','เวลาส่วนตัวคือเวลาฟื้นฟู'] },
+  { cat:'family', icon:'🤗', title:'เวลาคุณภาพกับครอบครัว', desc:'ครอบครัวคือ Trophy ของ Kayan ใช้เวลาร่วมกันโดยไม่มีโทรศัพท์ช่วยลดความเครียดได้มาก', steps:['กำหนดเวลาอาหารร่วมกัน','ตั้งกฎ: ไม่มีโทรศัพท์ที่โต๊ะอาหาร','เล่นกิจกรรมง่ายๆ ด้วยกัน','แชร์ความรู้สึกกัน 3 อย่างต่อวัน'] },
+  { cat:'family', icon:'💌', title:'บอกรักและขอบคุณ', desc:'การแสดงความรักและขอบคุณช่วยเสริมสร้างความสัมพันธ์และทำให้ทั้งสองฝ่ายรู้สึกดีขึ้น', steps:['บอก "ขอบคุณ" สิ่งเล็กๆ น้อยๆ','กอด หรือสัมผัสด้วยความห่วงใย','ส่งข้อความให้กำลังใจ','แสดงออกว่าคุณเห็นคุณค่าของเขา'] },
+];
+
+// ============================================================
+//  INIT
+// ============================================================
+let selectedMood  = null;
+let currentTech   = 'box';
+let isBreathing   = false;
+let breathTimer   = null;
+let countdownInt  = null;
+let phaseIdx      = 0;
+let todaySessions = parseInt(localStorage.getItem('todaySessions_'+today()) || '0');
+
+function today() { return new Date().toDateString(); }
+function pad(n)  { return String(n).padStart(2,'0'); }
+
+function init() {
+  // Greeting
+  const h = new Date().getHours();
+  const greet = h < 12 ? 'อรุณสวัสดิ์' : h < 17 ? 'สวัสดีตอนบ่าย' : 'สวัสดีตอนเย็น';
+  document.getElementById('greeting').textContent = `${greet} Kayan 👋`;
+  const d = new Date();
+  document.getElementById('dateStr').textContent =
+    d.toLocaleDateString('th-TH',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+  // Quote
+  const qi = d.getDate() % QUOTES.length;
+  document.getElementById('quoteBox').textContent = QUOTES[qi];
+
+  // Stats
+  updateStats();
+
+  // Mood grid
+  const g = document.getElementById('moodGrid');
+  MOODS.forEach((m,i) => {
+    const btn = document.createElement('button');
+    btn.className = 'mood-btn';
+    btn.innerHTML = `${m.emoji}<span>${m.label}</span>`;
+    btn.onclick = () => {
+      document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedMood = i;
+    };
+    g.appendChild(btn);
+  });
+
+  // Tips
+  buildTips();
+  renderHistory();
+  document.getElementById('sessCount').textContent = todaySessions;
+}
+
+// ============================================================
+//  STATS
+// ============================================================
+function updateStats() {
+  document.getElementById('statStreak').textContent = getStreak();
+  document.getElementById('statBreath').textContent = todaySessions;
+  const hist = getHistory();
+  if (hist.length > 0) {
+    document.getElementById('statMood').textContent = MOODS[hist[0].mood].emoji;
+  }
+}
+
+function getStreak() {
+  const hist = getHistory();
+  if (!hist.length) return 0;
+  const days = [...new Set(hist.map(e => new Date(e.date).toDateString()))];
+  days.sort((a,b) => new Date(b)-new Date(a));
+  let streak = 0, check = new Date();
+  for (const d of days) {
+    if (new Date(d).toDateString() === check.toDateString()) {
+      streak++;
+      check.setDate(check.getDate()-1);
+    } else break;
+  }
+  return streak;
+}
+
+// ============================================================
+//  BREATHING
+// ============================================================
+function selectTech(t) {
+  if (isBreathing) stopBreath();
+  currentTech = t;
+  document.querySelectorAll('.tech-btn').forEach(b=>b.classList.toggle('active', b.dataset.tech===t));
+  document.getElementById('techDesc').textContent = TECHNIQUES[t].desc;
+  document.getElementById('phaseLabel').textContent = 'พร้อมเริ่ม';
+  document.getElementById('breathCount').textContent = '—';
+  resetCircle();
+}
+
+function toggleBreath() {
+  isBreathing ? stopBreath() : startBreath();
+}
+
+function startBreath() {
+  isBreathing = true;
+  phaseIdx = 0;
+  document.getElementById('startBtn').textContent = '⏹ หยุด';
+  runPhase();
+}
+
+function stopBreath() {
+  isBreathing = false;
+  clearTimeout(breathTimer);
+  clearInterval(countdownInt);
+  document.getElementById('startBtn').textContent = '▶ เริ่ม';
+  document.getElementById('phaseLabel').textContent = 'พร้อมเริ่ม';
+  document.getElementById('breathCount').textContent = '—';
+  resetCircle();
+}
+
+function runPhase() {
+  if (!isBreathing) return;
+  const phases = TECHNIQUES[currentTech].phases;
+  const ph = phases[phaseIdx];
+  document.getElementById('phaseLabel').textContent = ph.l;
+
+  const isIn = ph.l === 'หายใจเข้า' || ph.l === 'กลั้นหายใจ';
+  const scale = (ph.l === 'หายใจเข้า' || (ph.l === 'กลั้นหายใจ' && phaseIdx > 0 && phases[phaseIdx-1]?.l === 'หายใจเข้า')) ? 1.45 : 1;
+  setCircle(scale, ph.d);
+
+  let rem = ph.d;
+  document.getElementById('breathCount').textContent = rem;
+  clearInterval(countdownInt);
+  countdownInt = setInterval(() => {
+    rem--;
+    document.getElementById('breathCount').textContent = rem > 0 ? rem : '';
+    if (rem <= 0) clearInterval(countdownInt);
+  }, 1000);
+
+  breathTimer = setTimeout(() => {
+    phaseIdx++;
+    if (phaseIdx >= phases.length) {
+      phaseIdx = 0;
+      todaySessions++;
+      localStorage.setItem('todaySessions_'+today(), todaySessions);
+      document.getElementById('sessCount').textContent = todaySessions;
+      updateStats();
+    }
+    runPhase();
+  }, ph.d * 1000);
+}
+
+function setCircle(scale, dur) {
+  const c = document.getElementById('breathCircle');
+  c.style.transition = `transform ${dur*.85}s ease-in-out, box-shadow ${dur*.85}s ease-in-out`;
+  c.style.transform  = `scale(${scale})`;
+  c.style.boxShadow  = scale > 1.2
+    ? '0 0 80px rgba(14,165,233,.75), 0 0 40px rgba(16,185,129,.4)'
+    : '0 0 20px rgba(14,165,233,.3)';
+}
+
+function resetCircle() {
+  const c = document.getElementById('breathCircle');
+  c.style.transition = 'transform .8s, box-shadow .8s';
+  c.style.transform  = 'scale(1)';
+  c.style.boxShadow  = '0 0 30px rgba(14,165,233,.4)';
+}
+
+// ============================================================
+//  MOOD
+// ============================================================
+function getHistory() { return JSON.parse(localStorage.getItem('moodHistory')||'[]'); }
+
+function saveMood() {
+  if (selectedMood === null) { showToast('⚠️ เลือกอารมณ์ก่อนนะ'); return; }
+  const entry = {
+    date:   new Date().toISOString(),
+    mood:   selectedMood,
+    stress: parseInt(document.getElementById('stressSlider').value),
+    note:   document.getElementById('moodNote').value.trim(),
+  };
+  const hist = getHistory();
+  hist.unshift(entry);
+  if (hist.length > 50) hist.pop();
+  localStorage.setItem('moodHistory', JSON.stringify(hist));
+  document.getElementById('moodNote').value = '';
+  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('selected'));
+  selectedMood = null;
+  renderHistory();
+  updateStats();
+  showToast('✅ บันทึกแล้ว! ');
+}
+
+function renderHistory() {
+  const hist = getHistory().slice(0, 10);
+  const el = document.getElementById('historyList');
+  if (!hist.length) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:.85em;text-align:center;padding:20px;">ยังไม่มีข้อมูล เริ่มบันทึกวันนี้เลย! 🌱</div>';
+    return;
+  }
+  el.innerHTML = hist.map(e => {
+    const m = MOODS[e.mood];
+    const d = new Date(e.date);
+    const dStr = d.toLocaleDateString('th-TH',{day:'numeric',month:'short'}) + ' ' +
+                 d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+    const sc = e.stress;
+    const sColor = sc<=3?'var(--green)':sc<=6?'var(--gold)':'#ef4444';
+    const sBg    = sc<=3?'rgba(16,185,129,.15)':sc<=6?'rgba(245,158,11,.15)':'rgba(239,68,68,.15)';
+    return `<div class="history-item">
+      <div class="h-emoji">${m.emoji}</div>
+      <div class="h-info">
+        <div class="h-date">${dStr}</div>
+        <div class="h-note">${e.note || m.label}</div>
+      </div>
+      <div class="h-stress" style="color:${sColor};background:${sBg};">เครียด ${sc}/10</div>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+//  TIPS
+// ============================================================
+function buildTips() {
+  const c = document.getElementById('tipsContainer');
+  c.innerHTML = TIPS_DATA.map(t => `
+    <div class="tip-card" data-cat="${t.cat}">
+      <div class="tip-header">
+        <div class="tip-icon">${t.icon}</div>
+        <div class="tip-title">${t.title}</div>
+      </div>
+      <div class="tip-desc">${t.desc}</div>
+      <ul class="tip-steps">
+        ${t.steps.map(s=>`<li>${s}</li>`).join('')}
+      </ul>
+    </div>
+  `).join('');
+}
+
+function filterTips(cat) {
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.toggle('active',b.textContent.includes(cat==='all'?'ทั้งหมด':cat)));
+  if (cat === 'all') document.querySelectorAll('.cat-btn:first-child').forEach(b=>b.classList.add('active'));
+  document.querySelectorAll('.tip-card').forEach(c=>c.classList.toggle('hidden', cat!=='all' && c.dataset.cat!==cat));
+}
+
+// ============================================================
+//  TAB
+// ============================================================
+function switchTab(id) {
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===id));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('active', p.id==='pane-'+id));
+  if (id !== 'breathe' && isBreathing) stopBreath();
+}
+
+// ============================================================
+//  TOAST
+// ============================================================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── Run ──
+init();
+</script>
+</body>
+</html>
